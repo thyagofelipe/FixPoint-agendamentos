@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agenda Informática</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a2a6c, #2c3e50, #4a6491);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+    }
+
+    .glass-card {
+      background: rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.87);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      color: rgb(247, 240, 240);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 28px;
+      text-shadow: 0 2px 5px rgba(14, 13, 13, 0.911);
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 12px 15px;
+      margin-bottom: 15px;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(253, 248, 248, 0.692);
+      color: rgb(12, 8, 8);
+      font-size: 15px;
+    }
+
+    .input-field:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2196F3, #1976D2);
+      color: rgb(207, 192, 192);
+      font-size: 16px;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .agendamento-card {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 12px;
+      border-left: 4px solid #2196F3;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="glass-card">
+      <h1>💻 FixPoint Serviços</h1>
+      
+      <div id="app">
+        <h3>Novo Agendamento</h3>
+        <input type="text" id="cliente" placeholder="Nome do Cliente" class="input-field">
+        <input type="datetime-local" id="data" class="input-field">
+        <select id="servico" class="input-field">
+          <option value="">Selecione o Serviço</option>
+          <option value="limpeza">Limpeza Interna Simples</option>
+          <option value="pasta">Limpeza + Troca de Pasta Térmica</option>
+          <option value="hd">Troca de HD/SSD</option>
+          <option value="montagem">Montagem de PC</option>
+          <option value="diagnostico">Diagnóstico Técnico</option>
+          <option value="Win">Instalação Win</option>
+          <option value="Office">Pacote Office</option>
+          <option value="Formatação">Formatação + Drivers </option>
+          <option value="Backup de arquivos">Backup </option>
+          <Drivers></Drivers></option>
+        </select>
+        <input type="number" id="valor" placeholder="Valor (R$)" class="input-field">
+        <textarea id="obs" placeholder="Observações" class="input-field" style="height: 80px;"></textarea>
+        <button onclick="addAgendamento()" class="btn-primary">➕ Adicionar</button>
+
+        <h3 style="margin-top: 30px;">Agendamentos</h3>
+        <div id="lista-agendamentos"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let agendamentos = JSON.parse(localStorage.getItem('agendamentos')) || [];
+
+    function addAgendamento() {
+      const cliente = document.getElementById('cliente').value;
+      const data = document.getElementById('data').value;
+      const servico = document.getElementById('servico').value;
+      const valor = document.getElementById('valor').value;
+      const obs = document.getElementById('obs').value;
+
+      if (!cliente || !data || !servico || !valor) {
+        alert('Preencha todos os campos obrigatórios!');
+        return;
+      }
+
+      const novoAgendamento = {
+        id: Date.now(),
+        cliente,
+        data,
+        servico,
+        valor: parseFloat(valor),
+        obs: obs || '',
+        createdAt: new Date()
+      };
+
+      agendamentos.push(novoAgendamento);
+      localStorage.setItem('agendamentos', JSON.stringify(agendamentos));
+      
+      // Limpa os campos
+      document.getElementById('cliente').value = '';
+      document.getElementById('data').value = '';
+      document.getElementById('servico').value = '';
+      document.getElementById('valor').value = '';
+      document.getElementById('obs').value = '';
+      
+      carregarAgendamentos();
+      alert('Agendamento adicionado!');
+    }
+
+    function deleteAgendamento(id) {
+      if (confirm('Deseja excluir este agendamento?')) {
+        agendamentos = agendamentos.filter(a => a.id !== id);
+        localStorage.setItem('agendamentos', JSON.stringify(agendamentos));
+        carregarAgendamentos();
+      }
+    }
+
+    function carregarAgendamentos() {
+      const lista = document.getElementById('lista-agendamentos');
+      lista.innerHTML = '';
+      
+      agendamentos.sort((a, b) => new Date(b.data) - new Date(a.data));
+      
+      agendamentos.forEach(ag => {
+        const card = document.createElement('div');
+        card.className = 'agendamento-card';
+        card.innerHTML = `
+          <div><strong>Cliente:</strong> ${ag.cliente}</div>
+          <div><strong>Data:</strong> ${new Date(ag.data).toLocaleString('pt-BR')}</div>
+          <div><strong>Serviço:</strong> ${ag.servico}</div>
+          <div><strong>Valor:</strong> R$ ${ag.valor.toFixed(2)}</div>
+          ${ag.obs ? `<div><strong>Obs:</strong> ${ag.obs}</div>` : ''}
+          <button onclick="deleteAgendamento(${ag.id})" style="margin-top: 10px; padding: 5px 10px; background: #ff6b6b; color: white; border: none; border-radius: 5px; cursor: pointer;">🗑️ Excluir</button>
+        `;
+        lista.appendChild(card);
+      });
+    }
+
+    // Carrega ao iniciar
+    carregarAgendamentos();
+  </script>
+</body>
+</html>

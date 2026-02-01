@@ -1,0 +1,19 @@
+{
+  "name": "agenda-informatica",
+  "version": "1.0.0",
+  "description": "App de agendamento para serviços de informática",
+  "main": "index.html",
+  "scripts": {
+    "start": "electron ."
+  },
+  "keywords": [
+    "agenda",
+    "informatica",
+    "servicos"
+  ],
+  "author": "FixPoint Serviços",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0"
+  }
+}
